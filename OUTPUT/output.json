@@ -1,0 +1,130 @@
+[ {
+      "module_name": "Guest Management",
+      "purpose": "Manages guest data in the application, including creating, listing, and viewing individual guests.",
+      "classes": [
+        {
+          "name": "GuestCreateView",
+          "description": "A view class that handles the creation of new guests. It inherits from Django's CreateView and adds a login requirement for authenticated users."
+        },
+        {
+          "name": "GuestListView",
+          "description": "A view class that displays a list of all guests in the application. It inherits from Django's ListView and orders the guests by their ID in descending order."
+        },
+        {
+          "name": "GuestDetailView",
+          "description": "A view class that displays detailed information about an individual guest. It inherits from Django's DetailView"
+        }
+      ],
+      "functions": [
+        {
+          "name": "get_object_or_404",
+          "description": "A helper function that retrieves an object from the database or returns a 404 error if it doesn't exist."
+        },
+        {
+          "name": "reverse_lazy",
+          "description": "A function that reverses URLs for Django's generic views"
+        }
+      ],
+      "external_dependencies": [
+        "django",
+        "python"
+      ],
+      "database_interactions": [
+        {
+          "type": "query",
+          "table": "Guest",
+          "description": "Retrieves all guests from the database in descending order by ID."
+        },
+        {
+          "type": "insert/update/delete",
+          "table": "Guest",
+          "description": "Creates, updates, or deletes a guest record in the database"
+        }
+      ],
+      "api_endpoints": [
+        {
+          "path": "/api/room-list/",
+          "method": "GET",
+          "description": "Retrieves a list of all rooms in the application."
+        },
+        {
+          "path": "/api/room-detail/<int:pk>/",
+          "method": "GET",
+          "description": "Retrieves detailed information about a specific room in the application."
+        }
+      ],
+      "file_path": "D:\\knowledge_graph\\hotelhub\\guest\\views.py",
+      "file_size": 1001
+    }
+
+
+
+
+    ,{
+      "module_name": "reservation_api",
+      "purpose": "A Django REST API for managing reservations.",
+      "classes": [
+        {
+          "name": "ReservationService",
+          "description": "A service class responsible for handling reservation-related tasks. Key details include data validation and business logic implementation."
+        },
+        {
+          "name": "ReservationRepository",
+          "description": "A repository class providing access to the database for reservation-related operations. Key details include data retrieval and storage."
+        }
+      ],
+      "functions": [
+        {
+          "name": "get_reservation_details",
+          "description": "Retrieves detailed information about a reservation, including customer data and booking status.",
+          "dependencies": [
+            "ReservationRepository"
+          ],
+          "external_apis": [],
+          "business_logic": "Implementing data validation and security checks to ensure accurate results."
+        },
+        {
+          "name": "create_reservation",
+          "description": "Creates a new reservation by processing user input and updating the database accordingly.",
+          "dependencies": [
+            "ReservationService",
+            "ReservationRepository"
+          ],
+          "external_apis": [
+            "payment_gateway"
+          ],
+          "business_logic": "Validating user input, checking availability, and updating database records."
+        }
+      ],
+      "external_dependencies": [
+        "django_rest_framework",
+        "requests"
+      ],
+      "database_interactions": [
+        {
+          "type": "insert/update/delete",
+          "table": "reservations",
+          "description": "Performing CRUD operations on the reservations table, including data validation and error handling."
+        },
+        {
+          "type": "query",
+          "table": "customers",
+          "description": "Executing database queries to retrieve customer information based on reservation ID."
+        }
+      ],
+      "api_endpoints": [
+        {
+          "path": "/reservations/",
+          "method": "GET",
+          "description": "Retrieving a list of available reservations with filtering and pagination options."
+        },
+        {
+          "path": "/reservations/{id}",
+          "method": "GET",
+          "description": "Retrieving detailed information about a specific reservation, including customer data and booking status."
+        }
+      ],
+      "file_path": "D:\\knowledge_graph\\hotelhub\\main\\admin.py",
+      "file_size": 99
+    }
+]

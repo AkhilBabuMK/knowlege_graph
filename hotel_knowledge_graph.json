@@ -1,0 +1,608 @@
+{
+  "metadata": {
+    "total_modules": 5,
+    "total_relationships": 25,
+    "generated_at": "{\"timestamp\": \"2024-01-01\"}"
+  },
+  "modules": [
+    {
+      "module_name": "inventory_manager",
+      "purpose": "Manages stock levels and reservations for a product catalog",
+      "classes": [
+        {
+          "name": "InventoryManager",
+          "description": "Class that manages the inventory of products, including checking availability, reserving stock, and releasing reserved stock",
+          "methods": [
+            {
+              "name": "check_availability",
+              "description": "Check if a requested quantity is available in the inventory",
+              "dependencies": [
+                "ProductCatalog",
+                "sqlite3"
+              ],
+              "external_apis": [],
+              "business_logic": "Verifies that the product exists and checks its availability"
+            },
+            {
+              "name": "reserve_stock",
+              "description": "Reserve stock for an order by updating the available quantity in the inventory",
+              "dependencies": [
+                "ProductCatalog",
+                "sqlite3"
+              ],
+              "external_apis": [],
+              "business_logic": "Inserts or updates the product's reserved and available quantities"
+            },
+            {
+              "name": "release_stock",
+              "description": "Release reserved stock by updating the available quantity in the inventory",
+              "dependencies": [
+                "ProductCatalog",
+                "sqlite3"
+              ],
+              "external_apis": [],
+              "business_logic": "Updates the product's reserved and available quantities"
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "_initialize_db",
+          "description": "Initialize the inventory database by creating a table for products with their respective stock levels",
+          "dependencies": [
+            "sqlite3"
+          ],
+          "external_apis": [],
+          "business_logic": "Creates the necessary tables and columns in the database"
+        }
+      ],
+      "external_dependencies": [
+        "ProductCatalog",
+        "sqlite3"
+      ],
+      "database_interactions": [
+        {
+          "type": "insert/update/delete",
+          "table": "inventory",
+          "description": "Manages the inventory of products by inserting, updating, or deleting records in the database"
+        }
+      ],
+      "api_endpoints": [],
+      "file_path": "D:\\knowledge_graph\\project\\inventory_manager.py",
+      "file_size": 2358
+    },
+    {
+      "module_name": "order_processing",
+      "purpose": "This module is responsible for sending order-related notifications, including order confirmation and payment failure notifications.",
+      "classes": [
+        {
+          "name": "NotificationService",
+          "description": "A service class that sends email notifications to customers regarding their orders.",
+          "methods": [
+            {
+              "name": "send_order_confirmation",
+              "description": "Sends a confirmation email to the customer for a specific order. The email contains the order status and a thank you message.",
+              "dependencies": [
+                "order_processor"
+              ],
+              "external_apis": [],
+              "business_logic": "Verifies if an order exists, retrieves its status, constructs the email message, and sends it using SMTP"
+            },
+            {
+              "name": "send_payment_failure",
+              "description": "Notifies a customer of a payment failure for a specific transaction.",
+              "dependencies": [],
+              "external_apis": [],
+              "business_logic": "Verifies if the transaction is failed, constructs the email message, and sends it using SMTP"
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "get_order_status",
+          "description": "Receives an order ID, retrieves its status from the OrderProcessor instance, and returns the status.",
+          "dependencies": [
+            "OrderProcessor"
+          ],
+          "external_apis": [],
+          "business_logic": "None"
+        }
+      ],
+      "external_dependencies": [
+        "smtplib",
+        "email.mime.text"
+      ],
+      "database_interactions": [
+        {
+          "type": "query",
+          "table": "orders",
+          "description": "Retrieves the status of an order from the database."
+        },
+        {
+          "type": "insert",
+          "table": "notifications",
+          "description": "Stores notification records in the database."
+        }
+      ],
+      "api_endpoints": [
+        {
+          "path": "/api/notifications",
+          "method": "GET/POST",
+          "description": "Manages order-related notifications, including sending confirmations and failure notifications."
+        },
+        {
+          "path": "/api/orders",
+          "method": "GET",
+          "description": "Retrieves the status of an order from the database."
+        }
+      ],
+      "file_path": "D:\\knowledge_graph\\project\\notification_service.py",
+      "file_size": 1913
+    },
+    {
+      "module_name": "order_processor",
+      "purpose": "Manages order lifecycle and coordination with inventory, payment, and product catalog integration.",
+      "classes": [
+        {
+          "name": "OrderProcessor",
+          "description": "A class that coordinates the creation and confirmation of orders.",
+          "methods": [
+            {
+              "name": "create_order",
+              "description": "Creates a new order with inventory and payment validation.",
+              "dependencies": [
+                "ProductCatalog",
+                "InventoryManager",
+                "PaymentService"
+              ],
+              "external_apis": [
+                "None"
+              ],
+              "business_logic": "Validates product availability, processes payment, and reserves stock."
+            },
+            {
+              "name": "confirm_order",
+              "description": "Confirms an order after payment and inventory checks.",
+              "dependencies": [
+                "OrderProcessor"
+              ],
+              "external_apis": [
+                "None"
+              ],
+              "business_logic": "Updates order status to confirmed."
+            },
+            {
+              "name": "get_order_status",
+              "description": "Retrieves the status of an order.",
+              "dependencies": [
+                "OrderProcessor"
+              ],
+              "external_apis": [
+                "None"
+              ],
+              "business_logic": "Returns the current order status or None if not found."
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "process_payment",
+          "description": "Processes payment for an order.",
+          "dependencies": [
+            "PaymentService"
+          ],
+          "external_apis": [
+            "None"
+          ],
+          "business_logic": "Handles payment processing and updates order status."
+        },
+        {
+          "name": "check_availability",
+          "description": "Checks if a product is available in the inventory.",
+          "dependencies": [
+            "InventoryManager",
+            "ProductCatalog"
+          ],
+          "external_apis": [
+            "None"
+          ],
+          "business_logic": "Returns True if product is available, False otherwise."
+        },
+        {
+          "name": "reserve_stock",
+          "description": "Reserves stock for an order.",
+          "dependencies": [
+            "InventoryManager"
+          ],
+          "external_apis": [
+            "None"
+          ],
+          "business_logic": "Updates inventory stock levels."
+        }
+      ],
+      "external_dependencies": [
+        "library1",
+        "library2"
+      ],
+      "database_interactions": [
+        {
+          "type": "query/insert/update/delete",
+          "table": "orders",
+          "description": "Manages orders, including creation, confirmation, and retrieval."
+        },
+        {
+          "type": "query/insert/update/delete",
+          "table": "products",
+          "description": "Manages product catalog data, including product information and availability."
+        }
+      ],
+      "api_endpoints": [
+        {
+          "path": "/orders",
+          "method": "GET/POST/etc",
+          "description": "Manages orders, including creation, confirmation, and retrieval."
+        },
+        {
+          "path": "/products",
+          "method": "GET/POST/etc",
+          "description": "Manages product catalog data, including product information and availability."
+        }
+      ],
+      "file_path": "D:\\knowledge_graph\\project\\order_processing.py",
+      "file_size": 1907
+    },
+    {
+      "module_name": "PaymentService",
+      "purpose": "Manages payment processing and refunds. Key informations include support for external payment gateways and database transactions.",
+      "classes": [
+        {
+          "name": "PaymentService",
+          "description": "Manages payment processing and refunds. This class includes methods for processing payments, refunds, and retrieving transaction details.",
+          "methods": [
+            {
+              "name": "process_payment",
+              "description": "Process payment through external gateway. Sends a POST request to the payment gateway with customer information and transaction ID.",
+              "dependencies": [
+                "requests",
+                "uuid"
+              ],
+              "external_apis": [
+                "payment_gateway.example.com/v1"
+              ]
+            },
+            {
+              "name": "refund_payment",
+              "description": "Process refund for a transaction. Sends a POST request to the payment gateway with transaction ID.",
+              "dependencies": [
+                "requests",
+                "uuid"
+              ],
+              "external_apis": [
+                "payment_gateway.example.com/v1"
+              ]
+            },
+            {
+              "name": "get_transaction_details",
+              "description": "Retrieve transaction information. Retrieves a dictionary containing transaction details from the internal transactions dictionary.",
+              "dependencies": [
+                "self.transactions"
+              ]
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "__init__",
+          "description": "Initialize payment service with external payment gateway and internal transactions dictionary.",
+          "dependencies": [
+            "payment_gateway",
+            "transactions"
+          ],
+          "external_apis": []
+        }
+      ],
+      "external_dependencies": [
+        "requests",
+        "uuid",
+        "payment_gateway.example.com/v1"
+      ],
+      "database_interactions": [
+        {
+          "type": "query/insert/update/delete",
+          "table": "internal_transactions",
+          "description": "Stores transaction information in the internal transactions table."
+        }
+      ],
+      "api_endpoints": [
+        {
+          "path": "/api/pay",
+          "method": "POST",
+          "description": "Process payment through external gateway"
+        },
+        {
+          "path": "/api/refund",
+          "method": "POST",
+          "description": "Process refund for a transaction"
+        }
+      ],
+      "file_path": "D:\\knowledge_graph\\project\\payment_service.py",
+      "file_size": 1776
+    },
+    {
+      "module_name": "ProductCatalog",
+      "purpose": "Manages product catalog and pricing. Key informations include handling product information, external supplier sync, and validation of data operations.",
+      "classes": [
+        {
+          "name": "Product",
+          "description": "Represents a product in the catalog with key details including id, name, price, category, and stock.",
+          "methods": [
+            {
+              "name": "sync_with_supplier",
+              "description": "Syncs catalog with external supplier API. Calls the supplier API to retrieve products and updates the local catalog.",
+              "dependencies": [
+                "requests",
+                "dataclasses"
+              ],
+              "external_apis": [
+                "https://api.supplier.example.com/v1/products"
+              ],
+              "business_logic": "Validates response data, retrieves product information, and updates the local catalog"
+            },
+            {
+              "name": "get_product",
+              "description": "Retrieves a product by ID. Returns None if the product is not found.",
+              "dependencies": [],
+              "external_apis": [],
+              "business_logic": "Looks up the product in the local catalog."
+            },
+            {
+              "name": "update_product_price",
+              "description": "Updates product price with validation. Ensures the new price is positive and updates the product information.",
+              "dependencies": [
+                "self"
+              ],
+              "external_apis": [],
+              "business_logic": "Checks if the product exists, validates the new price, and updates the product information"
+            },
+            {
+              "name": "get_products_by_category",
+              "description": "Gets products filtered by category. Returns a list of products matching the specified category.",
+              "dependencies": [
+                "self"
+              ],
+              "external_apis": [],
+              "business_logic": "Filters products based on the category and returns the result"
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "sync_with_supplier",
+          "description": "Calls the supplier API to retrieve products and updates the local catalog.",
+          "dependencies": [
+            "requests",
+            "dataclasses"
+          ],
+          "external_apis": [
+            "https://api.supplier.example.com/v1/products"
+          ],
+          "business_logic": "Validates response data, retrieves product information, and updates the local catalog"
+        },
+        {
+          "name": "get_product",
+          "description": "Looks up the product in the local catalog.",
+          "dependencies": [],
+          "external_apis": [],
+          "business_logic": "Returns the product if found, otherwise returns None."
+        },
+        {
+          "name": "update_product_price",
+          "description": "Ensures the new price is positive and updates the product information.",
+          "dependencies": [
+            "self"
+          ],
+          "external_apis": [],
+          "business_logic": "Checks if the product exists, validates the new price, and updates the product information"
+        },
+        {
+          "name": "get_products_by_category",
+          "description": "Filters products based on the category and returns the result.",
+          "dependencies": [
+            "self"
+          ],
+          "external_apis": [],
+          "business_logic": "Finds all products in the specified category."
+        }
+      ],
+      "external_dependencies": [
+        "requests",
+        "dataclasses"
+      ],
+      "database_interactions": [
+        {
+          "type": "query/insert/update/delete",
+          "table": "",
+          "description": ""
+        }
+      ],
+      "api_endpoints": [
+        {
+          "path": "/api/product",
+          "method": "GET/POST/etc",
+          "description": ""
+        }
+      ],
+      "file_path": "D:\\knowledge_graph\\project\\product_catalog.py",
+      "file_size": 1981
+    }
+  ],
+  "relationships": [
+    {
+      "from": "inventory_manager",
+      "to": "ProductCatalog",
+      "type": "depends_on",
+      "description": "inventory_manager depends on ProductCatalog"
+    },
+    {
+      "from": "inventory_manager",
+      "to": "sqlite3",
+      "type": "depends_on",
+      "description": "inventory_manager depends on sqlite3"
+    },
+    {
+      "from": "inventory_manager",
+      "to": "inventory",
+      "type": "database_interaction",
+      "description": "inventory_manager interacts with inventory"
+    },
+    {
+      "from": "order_processing",
+      "to": "smtplib",
+      "type": "depends_on",
+      "description": "order_processing depends on smtplib"
+    },
+    {
+      "from": "order_processing",
+      "to": "email.mime.text",
+      "type": "depends_on",
+      "description": "order_processing depends on email.mime.text"
+    },
+    {
+      "from": "order_processing",
+      "to": "orders",
+      "type": "database_interaction",
+      "description": "order_processing interacts with orders"
+    },
+    {
+      "from": "order_processing",
+      "to": "notifications",
+      "type": "database_interaction",
+      "description": "order_processing interacts with notifications"
+    },
+    {
+      "from": "order_processing",
+      "to": "/api/notifications",
+      "type": "provides_api",
+      "description": "order_processing provides API /api/notifications"
+    },
+    {
+      "from": "order_processing",
+      "to": "/api/orders",
+      "type": "provides_api",
+      "description": "order_processing provides API /api/orders"
+    },
+    {
+      "from": "order_processor",
+      "to": "library1",
+      "type": "depends_on",
+      "description": "order_processor depends on library1"
+    },
+    {
+      "from": "order_processor",
+      "to": "library2",
+      "type": "depends_on",
+      "description": "order_processor depends on library2"
+    },
+    {
+      "from": "order_processor",
+      "to": "orders",
+      "type": "database_interaction",
+      "description": "order_processor interacts with orders"
+    },
+    {
+      "from": "order_processor",
+      "to": "products",
+      "type": "database_interaction",
+      "description": "order_processor interacts with products"
+    },
+    {
+      "from": "order_processor",
+      "to": "/orders",
+      "type": "provides_api",
+      "description": "order_processor provides API /orders"
+    },
+    {
+      "from": "order_processor",
+      "to": "/products",
+      "type": "provides_api",
+      "description": "order_processor provides API /products"
+    },
+    {
+      "from": "PaymentService",
+      "to": "requests",
+      "type": "depends_on",
+      "description": "PaymentService depends on requests"
+    },
+    {
+      "from": "PaymentService",
+      "to": "uuid",
+      "type": "depends_on",
+      "description": "PaymentService depends on uuid"
+    },
+    {
+      "from": "PaymentService",
+      "to": "payment_gateway.example.com/v1",
+      "type": "depends_on",
+      "description": "PaymentService depends on payment_gateway.example.com/v1"
+    },
+    {
+      "from": "PaymentService",
+      "to": "internal_transactions",
+      "type": "database_interaction",
+      "description": "PaymentService interacts with internal_transactions"
+    },
+    {
+      "from": "PaymentService",
+      "to": "/api/pay",
+      "type": "provides_api",
+      "description": "PaymentService provides API /api/pay"
+    },
+    {
+      "from": "PaymentService",
+      "to": "/api/refund",
+      "type": "provides_api",
+      "description": "PaymentService provides API /api/refund"
+    },
+    {
+      "from": "ProductCatalog",
+      "to": "requests",
+      "type": "depends_on",
+      "description": "ProductCatalog depends on requests"
+    },
+    {
+      "from": "ProductCatalog",
+      "to": "dataclasses",
+      "type": "depends_on",
+      "description": "ProductCatalog depends on dataclasses"
+    },
+    {
+      "from": "ProductCatalog",
+      "to": "",
+      "type": "database_interaction",
+      "description": "ProductCatalog interacts with "
+    },
+    {
+      "from": "ProductCatalog",
+      "to": "/api/product",
+      "type": "provides_api",
+      "description": "ProductCatalog provides API /api/product"
+    }
+  ],
+  "summary": {
+    "total_modules": 5,
+    "total_classes": 5,
+    "total_functions": 10,
+    "unique_dependencies": 10,
+    "module_types": {
+      "other": 3,
+      "data": 2
+    },
+    "successful_analyses": 5,
+    "failed_analyses": 0
+  }
+}

@@ -1,0 +1,707 @@
+{
+  "project_metadata": {
+    "total_files": 5,
+    "analysis_timestamp": "2024-01-01",
+    "model_used": "llama3.2:latest",
+    "supported_languages": [
+      "Python"
+    ]
+  },
+  "modules": [
+    {
+      "file_info": {
+        "name": "inventory_manager.py",
+        "language": "Python",
+        "file_type": "module/script"
+      },
+      "classes": [
+        {
+          "class_name": "InventoryManager",
+          "description": "Manages stock levels and reservations using a SQLite database.",
+          "methods": [
+            {
+              "name": "check_availability",
+              "parameters": [
+                "product_id",
+                "quantity"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [],
+              "external_dependencies": [
+                "ProductCatalog"
+              ],
+              "business_logic": ""
+            },
+            {
+              "name": "reserve_stock",
+              "parameters": [
+                "product_id",
+                "quantity"
+              ],
+              "returns": "bool",
+              "calls_internal": [
+                "check_availability"
+              ],
+              "calls_external": [],
+              "external_dependencies": [
+                "sqlite3"
+              ],
+              "business_logic": ""
+            },
+            {
+              "name": "release_stock",
+              "parameters": [
+                "product_id",
+                "quantity"
+              ],
+              "returns": "bool",
+              "calls_internal": [
+                "check_availability"
+              ],
+              "calls_external": [],
+              "external_dependencies": [
+                "sqlite3"
+              ],
+              "business_logic": ""
+            }
+          ],
+          "dependencies": [
+            "ProductCatalog",
+            "sqlite3"
+          ],
+          "inheritance": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "_initialize_db",
+          "parameters": [],
+          "returns": "",
+          "calls_internal": [],
+          "calls_external": [],
+          "external_dependencies": [],
+          "business_logic": ""
+        }
+      ],
+      "imports": [
+        {
+          "module": "product_catalog",
+          "items": [
+            "ProductCatalog"
+          ],
+          "type": "standard_library"
+        },
+        {
+          "module": "sqlite3",
+          "items": [],
+          "type": "third_party/local"
+        }
+      ],
+      "database_operations": [
+        {
+          "table_or_model": "inventory",
+          "operation": "CREATE TABLE IF NOT EXISTS",
+          "description": "Creates the inventory table in the SQLite database.",
+          "location": "_initialize_db"
+        },
+        {
+          "table_or_model": "inventory",
+          "operation": "INSERT OR REPLACE INTO",
+          "description": "Inserts or replaces a product's stock level in the inventory table.",
+          "location": "reserve_stock"
+        },
+        {
+          "table_or_model": "inventory",
+          "operation": "UPDATE",
+          "description": "Updates a product's reserved and available stock levels in the inventory table.",
+          "location": "release_stock"
+        }
+      ],
+      "api_endpoints": [],
+      "external_calls": [
+        {
+          "type": "http_request/database_query/file_operation",
+          "target": "",
+          "description": "",
+          "location": ""
+        }
+      ],
+      "constants_and_configs": []
+    },
+    {
+      "file_info": {
+        "name": "notification_service.py",
+        "language": "Python",
+        "file_type": "module/script"
+      },
+      "classes": [
+        {
+          "class_name": "NotificationService",
+          "description": "A class that sends order-related notifications using SMTP.",
+          "methods": [
+            {
+              "name": "send_order_confirmation",
+              "description": "Sends an email to the customer with their order confirmation status.",
+              "parameters": [
+                "order_id",
+                "customer_email",
+                "OrderProcessor"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [
+                "smtplib.SMTP"
+              ],
+              "external_dependencies": [
+                "email.mime.text.MIMEText",
+                "smtplib.SMTPException"
+              ]
+            },
+            {
+              "name": "send_payment_failure",
+              "description": "Sends an email to the customer with a payment failure notification.",
+              "parameters": [
+                "customer_email",
+                "transaction_id"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [
+                "smtplib.SMTP"
+              ],
+              "external_dependencies": [
+                "email.mime.text.MIMEText",
+                "smtplib.SMTPException"
+              ]
+            }
+          ],
+          "dependencies": [
+            "OrderProcessor"
+          ],
+          "inheritance": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "get_order_status",
+          "description": "Retrieves the status of an order.",
+          "parameters": [
+            "order_id"
+          ],
+          "returns": "dict",
+          "calls_internal": [],
+          "calls_external": [],
+          "external_dependencies": [],
+          "business_logic": ""
+        }
+      ],
+      "imports": [
+        {
+          "module": "smtplib",
+          "items": [
+            "SMTP",
+            "SMTPException"
+          ],
+          "type": "standard_library"
+        },
+        {
+          "module": "email.mime.text",
+          "items": [
+            "MIMEText"
+          ],
+          "type": "third_party/local"
+        }
+      ],
+      "database_operations": [],
+      "api_endpoints": [],
+      "external_calls": [
+        {
+          "type": "http_request",
+          "target": "",
+          "description": "",
+          "location": ""
+        },
+        {
+          "type": "file_operation",
+          "target": "",
+          "description": "",
+          "location": ""
+        }
+      ],
+      "constants_and_configs": []
+    },
+    {
+      "file_info": {
+        "name": "order_processing.py",
+        "language": "Python",
+        "file_type": "module/script"
+      },
+      "classes": [
+        {
+          "class_name": "OrderProcessor",
+          "description": "Manages order lifecycle and coordination, utilizing ProductCatalog, InventoryManager, and PaymentService.",
+          "methods": [
+            {
+              "name": "create_order",
+              "description": "Creates new order with inventory and payment validation, returning the order ID if successful.",
+              "parameters": [
+                "product_id",
+                "quantity",
+                "customer_id"
+              ],
+              "returns": "Optional[str]",
+              "calls_internal": [
+                "catalog.get_product",
+                "inventory.check_availability",
+                "payment.process_payment"
+              ],
+              "calls_external": [],
+              "external_dependencies": [
+                "ProductCatalog",
+                "InventoryManager",
+                "PaymentService"
+              ],
+              "business_logic": ""
+            },
+            {
+              "name": "confirm_order",
+              "description": "Confirms order after payment and inventory checks, returning True if successful.",
+              "parameters": [
+                "order_id"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [],
+              "external_dependencies": [],
+              "business_logic": ""
+            },
+            {
+              "name": "get_order_status",
+              "description": "Retrieves order status, returning the current status if available.",
+              "parameters": [
+                "order_id"
+              ],
+              "returns": "Optional[str]",
+              "calls_internal": [],
+              "calls_external": [],
+              "external_dependencies": [],
+              "business_logic": ""
+            }
+          ],
+          "dependencies": [
+            "ProductCatalog",
+            "InventoryManager",
+            "PaymentService"
+          ],
+          "inheritance": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "datetime.now().strftime('%Y%m%d%H%M%S')",
+          "description": "Generates a unique timestamp for order IDs.",
+          "parameters": [],
+          "returns": "str",
+          "calls_internal": [],
+          "calls_external": [],
+          "external_dependencies": [],
+          "business_logic": ""
+        }
+      ],
+      "imports": [
+        {
+          "module": "product_catalog",
+          "items": [
+            "ProductCatalog"
+          ],
+          "type": "standard_library"
+        },
+        {
+          "module": "inventory_manager",
+          "items": [
+            "InventoryManager"
+          ],
+          "type": "standard_library"
+        },
+        {
+          "module": "payment_service",
+          "items": [
+            "PaymentService"
+          ],
+          "type": "standard_library"
+        }
+      ],
+      "database_operations": [
+        {
+          "table_or_model": "",
+          "operation": "",
+          "description": "",
+          "location": ""
+        }
+      ],
+      "api_endpoints": [
+        {
+          "endpoint": "",
+          "method": "",
+          "description": "",
+          "function": ""
+        }
+      ],
+      "external_calls": [
+        {
+          "type": "http_request",
+          "target": "",
+          "description": "",
+          "location": ""
+        },
+        {
+          "type": "database_query",
+          "target": "",
+          "description": "",
+          "location": ""
+        }
+      ],
+      "constants_and_configs": []
+    },
+    {
+      "file_info": {
+        "name": "payment_service.py",
+        "language": "Python",
+        "file_type": "module"
+      },
+      "classes": [
+        {
+          "class_name": "PaymentService",
+          "description": "Manages payment processing and refunds using an external payment gateway.",
+          "methods": [
+            {
+              "name": "process_payment",
+              "description": "Processes a payment through the external gateway, updating the transaction status.",
+              "parameters": [
+                "customer_id",
+                "amount"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [
+                "requests.post"
+              ],
+              "external_dependencies": [
+                "requests library"
+              ],
+              "business_logic": ""
+            },
+            {
+              "name": "refund_payment",
+              "description": "Processes a refund for a transaction, updating the transaction status.",
+              "parameters": [
+                "transaction_id"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [
+                "requests.post"
+              ],
+              "external_dependencies": [
+                "requests library"
+              ],
+              "business_logic": ""
+            },
+            {
+              "name": "get_transaction_details",
+              "description": "Retrieves transaction information from the internal data store.",
+              "parameters": [
+                "transaction_id"
+              ],
+              "returns": "Optional[Dict]",
+              "calls_internal": [],
+              "calls_external": [],
+              "external_dependencies": [],
+              "business_logic": ""
+            }
+          ],
+          "dependencies": [
+            "requests library"
+          ],
+          "inheritance": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "requests.post",
+          "description": "Makes a POST request to the specified URL.",
+          "parameters": [
+            "url",
+            "json payload"
+          ],
+          "returns": "response object",
+          "calls_internal": [],
+          "calls_external": [],
+          "external_dependencies": [
+            "requests library"
+          ],
+          "business_logic": ""
+        }
+      ],
+      "imports": [
+        {
+          "module": "requests",
+          "items": [
+            "requests.post"
+          ],
+          "type": "standard_library"
+        },
+        {
+          "module": "uuid",
+          "items": [
+            "uuid.uuid4"
+          ],
+          "type": "third_party/local"
+        }
+      ],
+      "database_operations": [],
+      "api_endpoints": [
+        {
+          "endpoint": "/pay",
+          "method": "POST",
+          "description": "Processes a payment through the external gateway.",
+          "function": "process_payment"
+        },
+        {
+          "endpoint": "/refund",
+          "method": "POST",
+          "description": "Processes a refund for a transaction.",
+          "function": "refund_payment"
+        }
+      ],
+      "external_calls": [
+        {
+          "type": "http_request",
+          "target": "https://api.paymentgateway.example.com/v1/pay",
+          "description": "Makes a POST request to the payment gateway API.",
+          "location": "process_payment function"
+        },
+        {
+          "type": "http_request",
+          "target": "https://api.paymentgateway.example.com/v1/refund",
+          "description": "Makes a POST request to the payment gateway API for refunds.",
+          "location": "refund_payment function"
+        }
+      ],
+      "constants_and_configs": [
+        {
+          "name": "payment_gateway_url",
+          "value": "https://api.paymentgateway.example.com/v1",
+          "description": "The URL of the external payment gateway API."
+        }
+      ]
+    },
+    {
+      "file_info": {
+        "name": "product_catalog.py",
+        "language": "Python",
+        "file_type": "module/script"
+      },
+      "classes": [
+        {
+          "class_name": "ProductCatalog",
+          "description": "Manages product information and external supplier sync. It handles product data, including product IDs, names, prices, categories, and stock levels.",
+          "methods": [
+            {
+              "name": "sync_with_supplier",
+              "description": "Syncs the catalog with an external supplier API. It retrieves products from the supplier's API and updates the local catalog.",
+              "parameters": [
+                "None"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [
+                "requests.get"
+              ],
+              "external_dependencies": [
+                "requests library, supplier API"
+              ]
+            },
+            {
+              "name": "get_product",
+              "description": "Retrieves a product by its ID.",
+              "parameters": [
+                "product_id: str"
+              ],
+              "returns": "Product or None",
+              "calls_internal": [],
+              "calls_external": [],
+              "external_dependencies": []
+            },
+            {
+              "name": "update_product_price",
+              "description": "Updates the price of a product with validation. It checks if the product exists and if the new price is positive.",
+              "parameters": [
+                "product_id: str",
+                "new_price: float"
+              ],
+              "returns": "bool",
+              "calls_internal": [],
+              "calls_external": [],
+              "external_dependencies": []
+            },
+            {
+              "name": "get_products_by_category",
+              "description": "Gets products filtered by category.",
+              "parameters": [
+                "category: str"
+              ],
+              "returns": "List[Product]",
+              "calls_internal": [],
+              "calls_external": [],
+              "external_dependencies": []
+            }
+          ],
+          "dependencies": [
+            "Product"
+          ],
+          "inheritance": []
+        },
+        {
+          "class_name": "Product",
+          "description": "Represents a product in the catalog. It has attributes for product ID, name, price, category, and stock level.",
+          "methods": [],
+          "parameters": [
+            "None"
+          ],
+          "returns": "None",
+          "calls_internal": [],
+          "calls_external": [],
+          "external_dependencies": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "requests.get",
+          "description": "Makes a GET request to the supplier's API.",
+          "parameters": [
+            "url: str"
+          ],
+          "returns": "Response object",
+          "calls_internal": [],
+          "calls_external": [],
+          "external_dependencies": [
+            "requests library, supplier API"
+          ]
+        }
+      ],
+      "imports": [
+        {
+          "module": "json",
+          "items": [
+            "imported_items"
+          ],
+          "type": "standard_library"
+        },
+        {
+          "module": "requests",
+          "items": [
+            "imported_items"
+          ],
+          "type": "third_party/local"
+        },
+        {
+          "module": "dataclasses",
+          "items": [
+            "Product"
+          ],
+          "type": "built-in"
+        }
+      ],
+      "database_operations": [],
+      "api_endpoints": [
+        {
+          "endpoint": "/v1/products",
+          "method": "GET",
+          "description": "Retrieves products from the supplier's API.",
+          "function": "sync_with_supplier"
+        },
+        {
+          "endpoint": "/v1/products/{id}",
+          "method": "GET",
+          "description": "Retrieves a product by its ID.",
+          "function": "get_product"
+        }
+      ],
+      "external_calls": [
+        {
+          "type": "http_request",
+          "target": "https://api.supplier.example.com/v1/products",
+          "description": "Makes a GET request to the supplier's API.",
+          "location": "sync_with_supplier"
+        },
+        {
+          "type": "http_request",
+          "target": "https://api.supplier.example.com/v1/products/{id}",
+          "description": "Makes a GET request to retrieve a product by its ID.",
+          "location": "get_product"
+        }
+      ],
+      "constants_and_configs": []
+    }
+  ],
+  "interconnections": [
+    {
+      "from_module": "order_processing.py",
+      "to_module": "inventory_manager.py",
+      "from_function": null,
+      "to_function": "_initialize_db",
+      "relationship_type": "function_call",
+      "description": "OrderProcessor uses InventoryManager to initialize database"
+    },
+    {
+      "from_module": "product_catalog.py",
+      "to_module": "order_processing.py",
+      "from_function": null,
+      "to_function": null,
+      "relationship_type": "class_usage",
+      "description": "ProductCatalog is used by OrderProcessor"
+    },
+    {
+      "from_module": "payment_service.py",
+      "to_module": "order_processing.py",
+      "from_function": null,
+      "to_function": null,
+      "relationship_type": "class_usage",
+      "description": "PaymentService is used by OrderProcessor"
+    },
+    {
+      "from_module": "notification_service.py",
+      "to_module": "order_processing.py",
+      "from_function": null,
+      "to_function": null,
+      "relationship_type": "function_call",
+      "description": "NotificationService uses OrderProcessor to get order status"
+    }
+  ],
+  "cross_module_dependencies": [
+    {
+      "module": "inventory_manager.py",
+      "depends_on": [
+        "product_catalog.py"
+      ],
+      "dependency_type": "imports/calls"
+    },
+    {
+      "module": "order_processing.py",
+      "depends_on": [
+        "payment_service.py",
+        "notification_service.py"
+      ],
+      "dependency_type": "imports/calls"
+    }
+  ],
+  "summary": {
+    "total_classes": 6,
+    "total_functions": 5,
+    "total_api_endpoints": 5,
+    "total_db_operations": 4,
+    "total_interconnections": 4
+  }
+}
